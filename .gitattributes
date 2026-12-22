@@ -1,0 +1,2 @@
+# The CLI output is compared with the checked-in Markdown byte for byte.
+RESULTS.md text eol=lf

@@ -1,0 +1,35 @@
+name: Agent contract checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Run contract tests and verify the report
+        run: node --test
+      - name: Show scenario results
+        if: always()
+        shell: bash
+        run: |
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          node run.mjs |
+            sed -E "s@\((README[.]md|scenarios[.]mjs|check[.]mjs)\)@($base/\1)@g" >> "$GITHUB_STEP_SUMMARY"
